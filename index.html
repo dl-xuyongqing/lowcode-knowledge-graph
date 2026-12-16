@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="浪潮低代码 / IGix 常用代码与使用心得——可交互的 Obsidian 风格知识图谱与开发手册。">
+  <meta name="theme-color" content="#0b0e17">
+  <title>浪潮低代码知识图谱 · IGix 开发手册</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e17'/%3E%3Cpath d='M18 39 31 17l15 12-8 18-16-2z' fill='none' stroke='%23a78bfa' stroke-width='4'/%3E%3Ccircle cx='18' cy='39' r='5' fill='%2346c8f5'/%3E%3Ccircle cx='31' cy='17' r='5' fill='%23f6b454'/%3E%3Ccircle cx='46' cy='29' r='5' fill='%23f38ab8'/%3E%3Ccircle cx='38' cy='47' r='5' fill='%2346d69f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/views.css">
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu-btn" id="sidebarToggle" type="button" aria-label="打开导航">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44">
+            <defs>
+              <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c4b5fd"></stop>
+                <stop offset="1" stop-color="#6d7df7"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M12 28 21 10l11 9-6 15-11-2z" fill="none" stroke="url(#brandGradient)" stroke-width="1.7"></path>
+            <path d="M12 28 21 19l11 0M21 10l0 9 5 15M12 28l14 6" fill="none" stroke="currentColor" stroke-width="1" opacity=".28"></path>
+            <circle cx="12" cy="28" r="3.2" fill="#46c8f5"></circle>
+            <circle cx="21" cy="10" r="3.2" fill="#f6b454"></circle>
+            <circle cx="32" cy="19" r="3.2" fill="#f38ab8"></circle>
+            <circle cx="26" cy="34" r="3.2" fill="#46d69f"></circle>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="eyebrow">IGIX · KNOWLEDGE GRAPH</span>
+          <h1>浪潮低代码知识图谱</h1>
+        </div>
+      </div>
+
+      <nav class="view-switch" aria-label="视图切换">
+        <button class="view-tab is-active" type="button" data-view="graph">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.2"></circle><circle cx="18" cy="6" r="2.2"></circle><circle cx="13" cy="17" r="2.2"></circle><path d="m8 7 8-1M7.5 8.5l4.2 6.8m1.5.7 4-7.2"></path></svg>
+          图谱
+        </button>
+        <button class="view-tab" type="button" data-view="docs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5c2.2-.8 4.5-.5 7 1 2.5-1.5 4.8-1.8 7-1v12c-2.2-.8-4.5-.5-7 1-2.5-1.5-4.8-1.8-7-1z"></path><path d="M12 6.5v12"></path></svg>
+          文档
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="stat-pill" title="知识节点数量"><b id="nodeCount">--</b><span>节点</span></div>
+        <div class="stat-pill" title="节点关联数量"><b id="edgeCount">--</b><span>关联</span></div>
+        <div class="stat-pill stat-code" title="可复用代码段"><b id="codeCount">--</b><span>代码段</span></div>
+        <span class="pages-ready" title="已配置 GitHub Pages 自动部署"><i></i>Pages Ready</span>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换浅色 / 深色主题" title="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6m11 11 1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6m11-11 1.6-1.6"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="知识库导航">
+        <div class="sidebar-search">
+          <label class="search-box" for="searchInput">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索节点、代码、主题…">
+            <kbd>Ctrl K</kbd>
+            <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>×</button>
+          </label>
+        </div>
+
+        <div class="sidebar-scroll">
+          <section class="side-section">
+            <div class="side-heading">
+              <span>知识分组</span>
+              <span class="side-count" id="filterSummary"></span>
+            </div>
+            <div class="group-filters" id="groupFilters"></div>
+          </section>
+
+          <section class="side-section">
+            <div class="side-heading">
+              <span id="nodeListTitle">全部节点</span>
+              <span class="side-count" id="nodeListCount">0</span>
+            </div>
+            <div class="node-list" id="nodeList"></div>
+          </section>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="footer-orbit" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <strong>Obsidian-style Graph</strong>
+            <p>本地 Canvas 力导向引擎 · 零外部依赖</p>
+          </div>
+        </div>
+      </aside>
+      <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="关闭导航"></button>
+
+      <main class="main-area">
+        <section class="view graph-view is-active" id="graphView" aria-label="知识图谱">
+          <div class="graph-stage" id="graphStage">
+            <canvas id="graphCanvas" aria-label="可交互知识图谱"></canvas>
+
+            <div class="graph-overlay graph-top-overlay">
+              <div class="graph-breadcrumb">
+                <span class="live-dot"></span>
+                <span>知识网络</span>
+                <span class="crumb-sep">/</span>
+                <span>IGix · 浪潮低代码</span>
+              </div>
+              <div class="graph-legend" id="graphLegend"></div>
+            </div>
+
+            <div class="graph-hint" id="graphHint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V6.5a1.5 1.5 0 0 1 3 0V10m0-3.5a1.5 1.5 0 0 1 3 0V10m0-2.5a1.5 1.5 0 0 1 3 0V14c0 3.4-2.3 6-6 6h-1.2c-2.2 0-3.8-.8-5.1-2.5L3.5 14a1.6 1.6 0 0 1 2.4-2.1L9 14.5V11z"></path></svg>
+              <span>拖动节点探索 · 滚轮缩放 · 双击聚焦</span>
+            </div>
+
+            <div class="graph-tooltip" id="graphTooltip" hidden>
+              <div class="tooltip-meta"><span class="tooltip-dot"></span><span id="tooltipGroup"></span></div>
+              <strong id="tooltipTitle"></strong>
+              <p id="tooltipSummary"></p>
+            </div>
+
+            <div class="graph-controls" role="toolbar" aria-label="图谱控制">
+              <button class="control-btn" id="zoomInBtn" type="button" title="放大" aria-label="放大">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+              <button class="control-btn" id="zoomOutBtn" type="button" title="缩小" aria-label="缩小">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+              <button class="control-btn" id="fitBtn" type="button" title="适配画布" aria-label="适配画布">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
+              </button>
+              <span class="control-divider"></span>
+              <button class="control-btn is-active" id="labelsBtn" type="button" title="显示 / 隐藏节点标签" aria-label="切换标签">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h12"></path></svg>
+              </button>
+              <button class="control-btn is-active" id="physicsBtn" type="button" title="暂停 / 继续物理模拟" aria-label="切换物理模拟">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>
+              </button>
+              <button class="control-btn" id="reheatBtn" type="button" title="重新布局" aria-label="重新布局">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M6.1 8.1A7 7 0 0 1 18.8 9M17.9 15.9A7 7 0 0 1 5.2 15"></path></svg>
+              </button>
+            </div>
+
+            <div class="minimap-card" id="minimapCard" title="点击小地图快速定位">
+              <div class="minimap-head"><span>OVERVIEW</span><i></i></div>
+              <canvas id="minimapCanvas" width="320" height="190" aria-label="图谱缩略图"></canvas>
+            </div>
+
+            <div class="graph-empty" id="graphEmpty" hidden>
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              </div>
+              <strong>没有匹配的知识节点</strong>
+              <p>换个关键词试试，或清空搜索查看完整图谱。</p>
+              <button class="secondary-btn" id="emptyClearBtn" type="button">清空搜索</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="view docs-view" id="docsView" aria-label="文档阅读">
+          <div class="docs-layout">
+            <article class="doc-paper" id="docPaper">
+              <header class="doc-hero">
+                <div class="doc-kicker">
+                  <span class="live-dot"></span>
+                  <span>IGIX · LOW-CODE HANDBOOK</span>
+                </div>
+                <h1 id="docTitle">浪潮低代码常用代码与使用心得</h1>
+                <p class="doc-subtitle" id="docSubtitle"></p>
+                <div class="doc-meta" id="docMeta"></div>
+                <div class="doc-hero-actions">
+                  <button class="primary-btn" id="heroBackToGraph" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.2"></circle><circle cx="18" cy="6" r="2.2"></circle><circle cx="13" cy="17" r="2.2"></circle><path d="m8 7 8-1M7.5 8.5l4.2 6.8m1.5.7 4-7.2"></path></svg>
+                    在知识图谱中探索
+                  </button>
+                  <span class="hero-note">内容自动拆解为 <b id="heroNodeCount">--</b> 个知识点与 <b id="heroEdgeCount">--</b> 条关联</span>
+                </div>
+              </header>
+              <div class="doc-content" id="docContent"></div>
+              <footer class="doc-footer">
+                <div>
+                  <strong>浪潮低代码知识图谱</strong>
+                  <p>由 Markdown 源文件自动构建 · 部署于 GitHub Pages</p>
+                </div>
+                <button class="secondary-btn" id="footerBackToGraph" type="button">返回图谱</button>
+              </footer>
+            </article>
+
+            <aside class="doc-rail" aria-label="文档目录">
+              <div class="rail-card">
+                <div class="rail-heading">
+                  <span>本文目录</span>
+                  <span id="tocCount"></span>
+                </div>
+                <nav class="doc-toc" id="docToc"></nav>
+                <div class="rail-divider"></div>
+                <div class="rail-tip">
+                  <span class="rail-tip-icon">✦</span>
+                  <p>点击任意章节，可在图谱中定位对应知识节点。</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <aside class="detail-panel" id="detailPanel" aria-hidden="true" aria-label="节点详情">
+        <div class="detail-topbar">
+          <div class="detail-breadcrumb"><span class="live-dot"></span><span id="detailBreadcrumb">知识节点</span></div>
+          <button class="icon-btn detail-close" id="detailClose" type="button" aria-label="关闭详情">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div class="detail-scroll" id="detailScroll"></div>
+        <div class="detail-footer">
+          <button class="secondary-btn" id="locateNodeBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
+            定位节点
+          </button>
+          <button class="primary-btn" id="readInDocBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5c2.2-.8 4.5-.5 7 1 2.5-1.5 4.8-1.8 7-1v12c-2.2-.8-4.5-.5-7 1-2.5-1.5-4.8-1.8-7-1z"></path><path d="M12 6.5v12"></path></svg>
+            在文档中阅读
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./src/graph.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>

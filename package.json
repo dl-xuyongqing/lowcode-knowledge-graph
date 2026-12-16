@@ -1,0 +1,14 @@
+{
+  "name": "lowcode-knowledge-graph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Obsidian-style interactive knowledge graph for IGix / Inspur low-code notes",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
