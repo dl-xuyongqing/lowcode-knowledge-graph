@@ -19,7 +19,7 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 33 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 37 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
@@ -38,8 +38,8 @@ const SECTION_META = {
   },
   'Java 代码': {
     id: 'java', parent: 'home', type: 'hub', group: 'java', short: 'Java 代码',
-    tags: ['BEF', 'LCP', 'VO Action', 'Java'],
-    summary: '面向 BEF 服务端的 LCP、VO Action、Data Mapping、默认值及原生 SQL 代码合集。',
+    tags: ['BEF', 'LCP', 'VO Action', '站内信', 'Java'],
+    summary: '面向 BEF 服务端的 LCP、VO Action、Data Mapping、默认值、站内信及原生 SQL 代码合集。',
   },
   'LCP 数据访问基础': {
     id: 'lcp-basics', parent: 'java', type: 'note', group: 'java', short: 'LCP 数据访问',
@@ -55,6 +55,16 @@ const SECTION_META = {
     id: 'component-api', parent: 'java', type: 'note', group: 'java', short: '常用组件 API',
     tags: ['SysOrgManager', 'SpringBeanUtils', 'CAF 依赖'],
     summary: '通过 SpringBeanUtils 获取 SysOrgManager 等平台组件，以及 CAF 系统管理 API 依赖配置。',
+  },
+  '发送站内信': {
+    id: 'site-message', parent: 'java', type: 'hub', group: 'java', short: '发送站内信',
+    tags: ['ICommonMessageService', 'CAFMessage', 'MessageCenter', '站内信', '消息中心'],
+    summary: '通过 ICommonMessageService.sendMessage(CAFMessage) 发送平台站内信：依赖、最小写法与 CAFMessage 关键字段。',
+  },
+  '接收人来源': {
+    id: 'site-message-receivers', parent: 'site-message', type: 'note', group: 'java', short: '站内信接收人',
+    tags: ['PositionManager', 'UserPositionManager', '岗位人员', '人员 ID', '异常处理'],
+    summary: '站内信接收人的三种来源：当前登录用户、单据指定人员字段、按岗位查询用户，以及发送时机与异常处理注意事项。',
   },
   '视图查询数据': {
     id: 'view-query', parent: 'java', type: 'hub', group: 'java', short: '视图查询数据',
@@ -206,6 +216,9 @@ const SEMANTIC_EDGES = [
   ['view-query', 'after-query', '查询链路'],
   ['after-query', 'before-default', 'VO 扩展点'],
   ['task-proxy', 'lcp-basics', '跨实体 LCP'],
+  ['site-message', 'component-api', 'SpringBeanUtils 获取服务'],
+  ['site-message', 'task-proxy', '定时任务触发通知'],
+  ['site-message-receivers', 'lcp-basics', '单据字段与关联信息'],
   ['workflow-approval', 'task-proxy', '远程调用代理'],
   ['jpa', 'after-retrieve', '复杂查询'],
   ['modal-close', 'form-state', 'canSave'],

@@ -197,6 +197,102 @@ private SysOrgManager sysOrgManager = SpringBeanUtils.getBean(SysOrgManager.clas
 </dependency>
 ```
 
+## 发送站内信
+
+站内信统一走平台消息服务：构造 `CAFMessage` 后调用 `ICommonMessageService.sendMessage()`。依赖：
+
+```xml
+<dependency>
+    <groupId>com.inspur.edp</groupId>
+    <artifactId>svc-message-platform-api</artifactId>
+    <version>0.1.5</version>
+</dependency>
+```
+
+最小可用写法：
+
+```java
+import com.inspur.edp.svc.message.platform.api.ICommonMessageService;
+import io.iec.edp.caf.commons.utils.SpringBeanUtils;
+import io.iec.edp.caf.message.api.CAFMessage;
+
+private ICommonMessageService commonMessageService = SpringBeanUtils.getBean(ICommonMessageService.class);
+
+private void sendSiteMessage(List<String> receiverIds, String subject, String content) {
+    if (CollectionUtils.isEmpty(receiverIds)) {
+        log.error("[业务模块标识] 站内信无接收人，跳过发送");
+        return;
+    }
+    try {
+        CAFMessage cafMessage = new CAFMessage();
+        cafMessage.setSendType("MessageCenter");     // 必须：消息中心-业务消息配置-系统站内信
+        cafMessage.setReceivers(receiverIds);        // 接收人：人员 ID 列表
+        cafMessage.setSubject(subject);
+        cafMessage.setMsgText(content);
+        commonMessageService.sendMessage(cafMessage);
+        log.error("[业务模块标识] 站内信发送成功，主题:{}，接收人数:{}", subject, receiverIds.size());
+    } catch (Exception e) {
+        // 站内信失败不能影响主业务，不要往上抛
+        log.error("[业务模块标识] 站内信发送失败，主题:{}，接收人:{}", subject, receiverIds, e);
+    }
+}
+```
+
+`CAFMessage` 关键字段：
+
+- `setSendType`：必须填 `MessageCenter`，对应消息中心里配好的“系统站内信”；自定义编号需先在消息中心建配置。
+- `setReceivers(List<String>)`：接收人人员 ID（`GspUser.ID`），不是工号或姓名。
+- `setSubject` / `setMsgText`：主题 / 正文，正文用 `String.format` 或 `MessageFormat.format` 拼业务字段。
+- `setSender(String)`：可选，不设置时按当前会话用户；定时任务等无会话场景建议显式指定。
+
+### 接收人来源
+
+1. 当前登录用户：`CAFContext.current.getCurrentSession().getUserId()`。
+2. 单据上维护的“指定人员”字段（逗号分隔）：拆分后 trim、去重，解析为空时回退到岗位。
+3. 岗位下所有用户：固定“通知岗”这类场景最常用。
+
+按岗位取接收人：
+
+```java
+PositionManager positionManager = SpringBeanUtils.getBean(PositionManager.class);
+PositionFilter positionFilter = new PositionFilter();
+positionFilter.setCode("WY_MessageNotice");          // 岗位编号，按实际替换
+PositionPageData positions = positionManager.getPositionsByFilter(positionFilter);
+if (positions == null || CollectionUtils.isEmpty(positions.getData())) {
+    return Collections.emptyList();
+}
+String positionId = positions.getData().get(0).getId();
+
+UserPositionManager userPositionManager = SpringBeanUtils.getBean(UserPositionManager.class);
+List<User> userList = userPositionManager.getUsersByPositionId(positionId);
+return userList.stream()
+        .filter(Objects::nonNull)
+        .map(User::getId)
+        .filter(StringUtils::isNotBlank)
+        .distinct()
+        .collect(Collectors.toList());
+```
+
+岗位相关类的包名：
+
+```java
+import io.iec.edp.caf.sysmanager.api.data.position.Position;
+import io.iec.edp.caf.sysmanager.api.data.position.PositionFilter;
+import io.iec.edp.caf.sysmanager.api.data.position.PositionPageData;
+import io.iec.edp.caf.sysmanager.api.data.user.User;
+import io.iec.edp.caf.sysmanager.api.manager.position.PositionManager;
+import io.iec.edp.caf.sysmanager.api.manager.user.UserPositionManager;
+```
+
+使用注意：
+
+- 多组织下同编号岗位可能返回多条，需要全员通知时遍历 `positions.getData()` 逐个取用户再汇总去重，不要只取 `get(0)`。
+- 发送时机放在主业务 `modify`/`save` 之后，失败只记日志、不回滚业务。
+- 接收人先去重、判空，空列表直接 return，避免平台抛参数异常。
+- 从单据关联字段取人员 ID 时按 `AssociationInfo` 取 `字段Code_ID`，不要直接强转字符串。
+- 触发位置：按钮类放在 VOAction 的 `execute()` 末尾；业务动作类（发布、下达、审批结束）放到对应 VOAction 或流程活动构件；定时提醒放到定时任务构件里并先 `createSession()`、`finally` 里 `closeCurrentSession()`。
+- 日志统一 error 级别并带模块前缀，方便按主题或接收人检索发送记录。
+
 ## 视图查询数据
 
 ### 查询时：构造查询结果
