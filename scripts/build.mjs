@@ -7,12 +7,12 @@ const DIST = path.join(ROOT, 'dist');
 const CONTENT_PATH = path.join(ROOT, 'content.md');
 
 const GROUPS = {
-  core: { label: '知识总览', color: '#a78bfa' },
-  java: { label: 'Java 后端', color: '#f6b454' },
-  frontend: { label: '前端表单', color: '#46c8f5' },
-  workflow: { label: '业务实现', color: '#46d69f' },
-  reference: { label: '常用资料', color: '#f38ab8' },
-  guard: { label: '开发注意事项', color: '#fb7185' },
+  core: { label: '知识总览', color: '#7569de' },
+  java: { label: 'Java 后端', color: '#d39a43' },
+  frontend: { label: '前端表单', color: '#3b9fc0' },
+  workflow: { label: '业务实现', color: '#3e9d79' },
+  reference: { label: '常用资料', color: '#c36d94' },
+  guard: { label: '开发注意事项', color: '#d86576' },
 };
 
 const SECTION_META = {

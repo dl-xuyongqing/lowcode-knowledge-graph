@@ -42,25 +42,25 @@
       hoverRing: 'rgba(255, 255, 255, 0.9)',
     },
     light: {
-      bg: '#f7f6fc',
-      bgGlow: 'rgba(108, 99, 255, 0.10)',
-      bgGlow2: 'rgba(70, 200, 245, 0.065)',
-      dot: 'rgba(71, 85, 105, 0.15)',
-      edge: 'rgba(71, 85, 105, 0.27)',
-      edgeActive: 'rgba(99, 91, 255, 0.82)',
-      relation: 'rgba(108, 99, 255, 0.34)',
-      relationActive: 'rgba(82, 72, 232, 0.9)',
-      text: '#202334',
-      textMuted: '#5f667c',
-      labelHalo: 'rgba(247, 246, 252, 0.94)',
-      nodeBorder: 'rgba(255, 255, 255, 0.92)',
-      hubRing: 'rgba(38, 42, 66, 0.18)',
-      minimapBg: 'rgba(255, 255, 255, 0.86)',
-      minimapEdge: 'rgba(71, 85, 105, 0.22)',
-      viewportFill: 'rgba(108, 99, 255, 0.08)',
-      viewportStroke: 'rgba(82, 72, 232, 0.72)',
-      selectedRing: '#3f38cf',
-      hoverRing: 'rgba(32, 35, 52, 0.88)',
+      bg: '#f7f8fb',
+      bgGlow: 'rgba(255, 255, 255, 0)',
+      bgGlow2: 'rgba(255, 255, 255, 0)',
+      dot: 'rgba(100, 116, 139, 0.11)',
+      edge: 'rgba(100, 116, 139, 0.22)',
+      edgeActive: 'rgba(79, 95, 215, 0.76)',
+      relation: 'rgba(100, 116, 139, 0.18)',
+      relationActive: 'rgba(79, 95, 215, 0.78)',
+      text: '#343b4d',
+      textMuted: '#747d91',
+      labelHalo: 'rgba(247, 248, 251, 0.96)',
+      nodeBorder: 'rgba(255, 255, 255, 0.94)',
+      hubRing: 'rgba(30, 41, 59, 0.12)',
+      minimapBg: 'rgba(255, 255, 255, 0.94)',
+      minimapEdge: 'rgba(100, 116, 139, 0.18)',
+      viewportFill: 'rgba(79, 95, 215, 0.06)',
+      viewportStroke: 'rgba(79, 95, 215, 0.62)',
+      selectedRing: '#3f4fc4',
+      hoverRing: 'rgba(30, 41, 59, 0.72)',
     },
   };
 
@@ -108,8 +108,8 @@
       this.mctx = minimapCanvas.getContext('2d');
       this.data = data;
       this.callbacks = callbacks;
-      this.theme = document.documentElement.dataset.theme || 'dark';
-      this.palette = PALETTES[this.theme] || PALETTES.dark;
+      this.theme = document.documentElement.dataset.theme || 'light';
+      this.palette = PALETTES[this.theme] || PALETTES.light;
 
       this.width = 0;
       this.height = 0;
@@ -343,7 +343,7 @@
 
     setTheme(theme) {
       this.theme = theme;
-      this.palette = PALETTES[theme] || PALETTES.dark;
+      this.palette = PALETTES[theme] || PALETTES.light;
     }
 
     setFilterGroup(group) {
@@ -637,7 +637,7 @@
 
         if (edge.type === 'relation' && bothActive && (focusIds || focusId || searchActive)) {
           ctx.shadowColor = palette.relationActive;
-          ctx.shadowBlur = 9;
+          ctx.shadowBlur = this.theme === 'dark' ? 8 : 3;
         } else {
           ctx.shadowBlur = 0;
         }
@@ -670,7 +670,7 @@
       if (isActive && (isHub || isDirectFocus || isSelected || isHovered)) {
         ctx.beginPath();
         ctx.arc(node.x, node.y, node.radius + (isDirectFocus || isSelected ? 8 : 5.5), 0, Math.PI * 2);
-        ctx.fillStyle = rgba(node.color, isDirectFocus || isSelected ? 0.16 : 0.09);
+        ctx.fillStyle = rgba(node.color, this.theme === 'dark' ? (isDirectFocus || isSelected ? 0.16 : 0.09) : (isDirectFocus || isSelected ? 0.10 : 0.055));
         ctx.fill();
       }
 
@@ -679,8 +679,8 @@
         ctx.arc(node.x, node.y, node.radius + 6.5 / this.scale, 0, Math.PI * 2);
         ctx.strokeStyle = palette.selectedRing;
         ctx.lineWidth = 2 / this.scale;
-        ctx.shadowColor = rgba(node.color, 0.85);
-        ctx.shadowBlur = 18;
+        ctx.shadowColor = rgba(node.color, this.theme === 'dark' ? 0.85 : 0.22);
+        ctx.shadowBlur = this.theme === 'dark' ? 18 : 5;
         ctx.stroke();
         ctx.shadowBlur = 0;
       } else if (isHovered) {
@@ -711,9 +711,12 @@
       gradient.addColorStop(0.42, mixHex(node.color, '#ffffff', 0.12));
       gradient.addColorStop(1, mixHex(node.color, this.theme === 'dark' ? '#0b0e17' : '#2b2f4a', this.theme === 'dark' ? 0.13 : 0.12));
 
-      if (isActive && (isHub || isDirectFocus || isSelected || isHovered)) {
-        ctx.shadowColor = rgba(node.color, 0.62);
-        ctx.shadowBlur = isSelected || isHovered ? 22 : 14;
+      if (this.theme === 'dark' && isActive && (isHub || isDirectFocus || isSelected || isHovered)) {
+        ctx.shadowColor = rgba(node.color, 0.52);
+        ctx.shadowBlur = isSelected || isHovered ? 18 : 10;
+      } else if (this.theme !== 'dark' && isActive && (isDirectFocus || isSelected || isHovered)) {
+        ctx.shadowColor = rgba(node.color, 0.16);
+        ctx.shadowBlur = isSelected || isHovered ? 8 : 4;
       } else {
         ctx.shadowBlur = 0;
       }

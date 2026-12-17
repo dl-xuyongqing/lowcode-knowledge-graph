@@ -3,7 +3,7 @@
 
   const data = window.KG_DATA;
   if (!data) {
-    document.body.innerHTML = '<div style="padding:40px;color:#fff;background:#0b0e17;min-height:100vh">data.js 未加载，请先运行 npm run build。</div>';
+    document.body.innerHTML = '<div style="padding:40px;color:#fff;background:#f6f7f9;color:#1d2433;min-height:100vh">data.js 未加载，请先运行 npm run build。</div>';
     return;
   }
 
@@ -18,7 +18,7 @@
     filterGroup: 'all',
     query: '',
     selectedId: null,
-    theme: 'dark',
+    theme: 'light',
     graph: null,
     tocActiveId: null,
   };
@@ -79,7 +79,7 @@
   }
 
   function getGroupColor(group) {
-    return data.groups[group]?.color || '#a78bfa';
+    return data.groups[group]?.color || '#7569de';
   }
 
   function isDesktopDetail() {
@@ -151,9 +151,9 @@
   function loadTheme() {
     try {
       const stored = localStorage.getItem('kg-theme');
-      return stored === 'light' || stored === 'dark' ? stored : 'dark';
+      return stored === 'light' || stored === 'dark' ? stored : 'light';
     } catch (error) {
-      return 'dark';
+      return 'light';
     }
   }
 
@@ -161,7 +161,7 @@
     state.theme = theme;
     els.html.dataset.theme = theme;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#0b0e17' : '#f7f6fc');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#0b0e17' : '#f6f7f9');
     els.themeToggle.setAttribute('title', theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
     els.themeToggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
     if (state.graph) state.graph.setTheme(theme);
@@ -182,7 +182,7 @@
   function renderLegend() {
     els.graphLegend.innerHTML = LEGEND_ORDER.map((group) => `
       <span class="legend-item">
-        <i style="background:${getGroupColor(group)};box-shadow:0 0 10px ${getGroupColor(group)}66"></i>
+        <i style="background:${getGroupColor(group)}"></i>
         ${escapeHtml(getGroupLabel(group))}
       </span>
     `).join('');
