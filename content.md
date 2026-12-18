@@ -23,6 +23,35 @@ date: 2026-04-10 14:30:30
   - 弹窗点击事件确认
 - [后端工程数据赋值示例](https://open.inspures.com/doc/#/doc/md/iGIX%2FiGIX_2506%2Fdevelop%2Flowcode-dev%2Fdemo-example%2Fview-object-development%2F%E5%90%8E%E7%AB%AF%E5%B7%A5%E7%A8%8B%E6%95%B0%E6%8D%AE%E8%B5%8B%E5%80%BC%E7%A4%BA%E4%BE%8B.md)
 
+### 行政人员与基础数据元数据
+
+从系统用户反查行政人员、直属组织，直接查库即可（平台内置表，字段名以实际版本为准）：
+
+```sql
+-- 1. 用户 ID → 行政人员 ID
+select parentid from bfemployeesysuser where sysuser = '用户ID';
+
+-- 2. 行政人员基本信息（一个用户可能关联多条，如兼职/多岗）
+select id, name_chs from bfemployee
+where id in (select parentid from bfemployeesysuser where sysuser = '用户ID');
+
+-- 3. 行政人员的直属组织 ID
+select organization from bfemployee where id = '行政人员ID';
+
+-- 4. 直属组织名称
+select name_chs from bfadminorganization where id = '组织ID';
+```
+
+基础数据里「人员 / 行政组织」的元数据 ID：
+
+- 行政组织：`2f63f53b-a2e3-4d90-85dd-b2c9c6e58cbd`
+- Hlp行政组织：`389f052c-a0f4-479e-8add-02ff751da0dd`
+- 人员：`86a5b2b2-e03a-492f-93a8-ae7efccfd65c`
+- Hlp人员：`069e39f7-7569-436a-8181-8c8d9d77e638`
+
+- 基础数据 ID 与环境相关，换库 / 换环境要按基础数据表重新查，不要硬编码跨环境使用。
+- 用户到行政人员是一对多，`in` 查询会返回多行，取单条时要明确用哪个组织。
+
 ## 业务实现记录
 
 ### 工作流结束后将审批意见写入表单
@@ -119,7 +148,64 @@ public class VoAction {
 }
 ```
 
-> 关联字段赋值时，需要使用 `AssociationInfo` 包装；关联字段取值时，通过 `getValue("关联字段中的业务字段")` 获取。
+> 关联字段赋值时必须用 `AssociationInfo` 包装；关联字段取值可强转 `AssoInfoBase` / `AssociationInfo` / `IValuesContainer`；UDT 业务对象取值用 `IUdtData`，见下文两节。
+
+### 关联字段取值（三种写法）
+
+关联字段（引用字段）从 `entityData` 取出来后强转成关联容器再取值：**关联数据 ID 用字段 Code 本身**，**关联带出的业务字段用 `字段Code_业务字段`**（如 `BlueSOID_Code`），不要写 `_ID`。
+
+```java
+// 1. AssoInfoBase：CEF 层通用关联类型，最常用
+import com.inspur.edp.cef.entity.entity.AssoInfoBase;
+
+AssoInfoBase blueInfo = (AssoInfoBase) entityData.getValue("BlueSOID");
+String blueInfoId = (String) blueInfo.getValue("BlueSOID");         // 字段本身 = 关联数据 ID
+String blueInfoCode = (String) blueInfo.getValue("BlueSOID_Code");  // 关联带出的业务字段
+```
+
+```java
+// 2. AssociationInfo：commonmodel 引擎的关联类型，赋值也用它
+import com.inspur.edp.commonmodel.engine.api.data.AssociationInfo;
+
+AssociationInfo blueInfo = (AssociationInfo) entityData.getValue("BlueSOID");
+String blueInfoId = (String) blueInfo.getValue("BlueSOID");
+String blueInfoCode = (String) blueInfo.getValue("BlueSOID_Code");
+```
+
+```java
+// 3. IValuesContainer：不关心具体关联类型时，按值容器取值
+import com.inspur.edp.cef.entity.entity.IValuesContainer;
+
+IValuesContainer auditInfo = (IValuesContainer) entityData.getValue("AuditInfo");
+String auditInfoValue = auditInfo.getValue("AuditInfo").toString();
+String auditInfoCode = auditInfo.getValue("AuditInfo_Code").toString();
+```
+
+- 三种强转取到的是同一份关联数据，只是接口层次不同：`AssoInfoBase`（CEF 通用）、`AssociationInfo`（commonmodel 引擎）、`IValuesContainer`（纯值容器）；按项目里能 import 到的类型选一种，不要混着用。
+- 外层 `entityData.getValue` 在关联未赋值时返回 `null`，取值前先判空，避免 NPE。
+- 关联里再套 UDT 时，先按上述方式取到内层对象，再 cast `IUdtData` 继续往里取。
+
+### UDT 业务对象字段取值（优先写法）
+
+`IUdtData` 只用于 **UDT（自定义业务对象）类型字段**，不能用来取关联字段。读 UDT 内部的值，先 cast `IUdtData`，再用**字段 Code 本身**取值，不要先去取实体上的虚拟列（`_Name`、`_ID` 之类）：
+
+```java
+import com.inspur.edp.udt.entity.IUdtData;
+
+// UpdateInfo 是 UDT：外层取 UDT 对象，内层取该对象上的字段，名称都是字段 Code
+String createdById = (String) ((IUdtData) entityData.getValue("UpdateInfo")).getValue("CreatedById");
+```
+
+- 内外两层都用字段 Code 本身，不要拼 `_ID`。
+- 外层 `getValue` 在 UDT 未初始化时返回 `null`，直接链式取值会 NPE，先判空再取：
+
+```java
+IUdtData updateInfo = (IUdtData) entityData.getValue("UpdateInfo");
+String createdById = updateInfo == null ? null : (String) updateInfo.getValue("CreatedById");
+```
+
+- 多级嵌套（UDT 里再套 UDT）按同样方式逐层 cast `IUdtData` 往里取。
+- **关联字段（引用字段）不是 UDT，不要用 `IUdtData` 取**：按「关联字段取值（三种写法）」用 `AssoInfoBase` / `AssociationInfo` / `IValuesContainer`；关联里再套 UDT 时，先取到内层对象，再 cast `IUdtData` 继续往里取。
 
 ## 子表取值与赋值
 

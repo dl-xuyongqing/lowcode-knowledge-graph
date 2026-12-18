@@ -19,12 +19,17 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 37 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 43 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
     tags: ['官方文档', '开发常用操作', '数据赋值'],
     summary: '官方开发文档与后端工程数据赋值示例入口，覆盖帮助事件、值监听、弹窗回调等高频操作。',
+  },
+  '行政人员与基础数据元数据': {
+    id: 'emp-org', parent: 'resources', type: 'note', group: 'reference', short: '行政人员与组织',
+    tags: ['bfemployee', 'bfemployeesysuser', 'bfadminorganization', '基础数据', 'SQL'],
+    summary: '用 SQL 从系统用户反查行政人员与直属组织，并记录基础数据里人员 / 行政组织（含 Hlp）的元数据 ID 与环境差异。',
   },
   '业务实现记录': {
     id: 'workflow', parent: 'home', type: 'hub', group: 'workflow', short: '业务实现记录',
@@ -43,8 +48,18 @@ const SECTION_META = {
   },
   'LCP 数据访问基础': {
     id: 'lcp-basics', parent: 'java', type: 'note', group: 'java', short: 'LCP 数据访问',
-    tags: ['LCP', 'IStandardLcp', 'EntityFilter', 'AssociationInfo', '会话上下文'],
+    tags: ['LCP', 'IStandardLcp', 'EntityFilter', 'AssociationInfo', 'IUdtData', '会话上下文'],
     summary: 'LCP 的查询、会话信息、主表/关联字段、子表、EntityFilter 与 ModifyChangeDetail 保存的完整基础用法。',
+  },
+  '关联字段取值（三种写法）': {
+    id: 'association-read', parent: 'lcp-basics', type: 'note', group: 'java', short: '关联字段取值',
+    tags: ['AssoInfoBase', 'AssociationInfo', 'IValuesContainer', '关联字段', '_Code'],
+    summary: '关联字段取值可强转 AssoInfoBase / AssociationInfo / IValuesContainer：ID 取字段 Code 本身，关联带出的业务字段取「字段Code_业务字段」，外层先判空。',
+  },
+  'UDT 业务对象字段取值（优先写法）': {
+    id: 'udt-read', parent: 'lcp-basics', type: 'note', group: 'java', short: 'UDT 业务对象取值',
+    tags: ['IUdtData', 'UDT', '字段 Code', '空值判断'],
+    summary: 'UDT 业务对象字段取值 cast IUdtData，内外都用字段 Code 且不拼 _ID，外层先判空；关联字段不走 IUdtData。',
   },
   '子表取值与赋值': {
     id: 'child-table', parent: 'java', type: 'note', group: 'java', short: '子表取值赋值',
@@ -242,7 +257,9 @@ const SEMANTIC_EDGES = [
   ['guard', 'workflow-approval', '关键参数'],
   ['jpa', 'task-proxy', '批处理'],
   ['before-default', 'lcp-basics', 'EntityFilter'],
-  ['after-view', 'lcp-basics', 'VO Action'],
+  ['association-read', 'before-default', 'AssociationInfo 赋值'],
+  ['association-read', 'udt-read', '关联值与 UDT 值'],
+  ['emp-org', 'before-default', '当前组织默认值'],  ['after-view', 'lcp-basics', 'VO Action'],
   ['receive-params', 'form-state', '弹窗初始化'],
   ['help-before', 'receive-params', '弹窗参数'],
 ];
