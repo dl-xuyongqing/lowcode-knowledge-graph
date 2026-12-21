@@ -19,7 +19,7 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 43 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 44 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
@@ -215,6 +215,11 @@ const SECTION_META = {
     id: 'child-backfill', parent: 'frontend', type: 'note', group: 'frontend', short: '子表查询回填',
     tags: ['datagridOnEndEditCell', '子表', '用户查询', 'setValueByPath'],
     summary: '单元格结束编辑后按 userAccount 查询用户信息：命中当前申请人时本地回填，否则请求接口并批量写入子表行字段。',
+  },
+  '表单宽度与标签宽度': {
+    id: 'form-style', parent: 'frontend', type: 'note', group: 'frontend', short: '表单宽度标签',
+    tags: ['CSS', 'f-section-form', 'farris-form', 'col-form-label'],
+    summary: '通过 CSS 让表单区域占满容器宽度，并把行内表单标签统一为 10rem，避免标签换行和字段错位。',
   },
   '开发注意事项': {
     id: 'guard', parent: 'home', type: 'guard', group: 'guard', short: '开发注意事项',

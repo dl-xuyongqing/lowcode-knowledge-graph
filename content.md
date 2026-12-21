@@ -1231,6 +1231,21 @@ datagridOnEndEditCell(obj): any {
 }
 ```
 
+## 表单宽度与标签宽度
+
+用于让表单区域占满容器宽度，并统一行内表单的标签宽度，避免标签过窄导致文字换行或字段错位。
+
+```css
+.f-section-form.f-section {
+    width: 100%;
+}
+
+.farris-form-controls-inline .farris-group-wrap .col-form-label,
+.farris-form-inline .col-form-label {
+    width: 10rem !important;
+}
+```
+
 ---
 
 # 开发注意事项
