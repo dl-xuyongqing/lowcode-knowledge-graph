@@ -64,6 +64,58 @@ select name_chs from bfadminorganization where id = '组织ID';
 4. 在流程设计中添加活动构件，并选择远程调用代理构件。
 5. 在远程调用中更新表单字段，最后调用 `save()` 保存数据。
 
+### 工作流驳回：终止流程实例
+
+驳回、撤销、作废或删除已提交审批的单据前，必须先终止流程实例。平台能力来自 `RuntimeExecutionService`（RPC 服务，通过 `RpcClassHolder` 获取），工作流配置文件 `pom.xml` 中需要引入以下两个依赖：
+
+```xml
+<!--RPC调用-->
+<dependency>
+    <groupId>io.iec.edp</groupId>
+    <artifactId>caf-rpc-client</artifactId>
+    <version>0.3.4</version>
+</dependency>
+<!--工作流服务-->
+<dependency>
+    <groupId>com.inspur.edp</groupId>
+    <artifactId>wf-runtime-api</artifactId>
+    <version>1.4.0</version>
+</dependency>
+```
+
+- `caf-rpc-client`：提供 `RpcClassHolder`，用来获取平台 RPC 服务实例。
+- `wf-runtime-api`：提供 `RuntimeExecutionService`，包含 `abortProcInst` / `completeWorkItem` 等方法。
+
+核心调用与关键包引用：
+
+```java
+import com.inspur.edp.wf.runtime.api.RuntimeExecutionService;
+import io.iec.edp.caf.commons.utils.SpringBeanUtils;
+import io.iec.edp.caf.rpc.client.RpcClassHolder;
+
+// procInstId 必填，abortReason 可空
+RuntimeExecutionService runtimeExecutionService =
+        SpringBeanUtils.getBean(RpcClassHolder.class).getRpcClass(RuntimeExecutionService.class);
+runtimeExecutionService.abortProcInst(procInstId, "驳回原因");
+```
+
+- `abortProcInst(procInstId, reason)` 终止流程实例；`completeWorkItem(procInstId)` 只是办结当前工作项。
+- 调用顺序：先终止流程，再 `delete` / `modify`，最后 `save()`；已终止的流程实例重复调用会报错，需先判状态。
+
+### 审批状态（BillStatus）取值与判断
+
+`BillStatus` 是 UDT，外层 cast `IUdtData` 后取子字段 `BillState`（不拼 `_ID`）。取出的值可能是枚举也可能是字符串，统一转成字符串与 `BillStateEnum.xxx.toString()` 比较；外层、内层都要判空，避免 NPE：
+
+```java
+IUdtData billStatus = (IUdtData) entityData.getValue("BillStatus");
+Object billState = billStatus == null ? null : billStatus.getValue("BillState");
+boolean isSubmitApproval = BillStateEnum.SubmitApproval.toString()
+        .equals(billState == null ? null : billState.toString());
+```
+
+- `BillStateEnum` 取值：`Billing`（制单）、`SubmitApproval`（提交审批）、`Approved`（审批通过）、`ApprovalNotPassed`（审批不通过）。
+- 审批状态用于分支判断，例如提交审批状态下才允许终止流程、审批通过后才回写业务数据。
+
 ---
 
 # Java 代码
@@ -1256,3 +1308,4 @@ datagridOnEndEditCell(obj): any {
 - 前端弹窗 ID、方法名和命令名通常由设计器生成，修改前需要先确认实际标识。
 - 弹窗关闭前回调如果返回 `Promise<boolean>`，需要保证保存成功时返回 `true`，保存失败或发生异常时返回 `false`。
 - 涉及数据库更新时，务必处理事务提交和回滚，并记录关键参数与异常堆栈。
+- 删除、作废、撤销已提交审批的单据前，必须先 `abortProcInst` 终止流程实例，顺序为终止流程 → 删改单据 → `save()`；中途异常直接抛出，避免流程与单据状态不一致。

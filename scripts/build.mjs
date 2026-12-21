@@ -19,7 +19,7 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 44 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 47 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
@@ -34,12 +34,22 @@ const SECTION_META = {
   '业务实现记录': {
     id: 'workflow', parent: 'home', type: 'hub', group: 'workflow', short: '业务实现记录',
     tags: ['工作流', '业务场景', '实践记录'],
-    summary: '按业务场景沉淀的实现路径，目前包含工作流审批意见回写表单。',
+    summary: '按业务场景沉淀的实现路径，目前包含工作流审批意见回写表单、工作流驳回 / 终止流程实例与审批状态取值判断。',
   },
   '工作流结束后将审批意见写入表单': {
     id: 'workflow-approval', parent: 'workflow', type: 'note', group: 'workflow', short: '审批意见回写',
     tags: ['工作流', 'VO 操作', '远程调用', 'save()'],
     summary: '工作流结束节点通过远程调用代理构件触发 VO 操作，更新表单字段并调用 save() 持久化审批意见。',
+  },
+  '工作流驳回：终止流程实例': {
+    id: 'workflow-abort', parent: 'workflow', type: 'note', group: 'workflow', short: '工作流驳回',
+    tags: ['RuntimeExecutionService', 'abortProcInst', 'RpcClassHolder', 'caf-rpc-client', 'wf-runtime-api', '驳回'],
+    summary: '终止流程实例的核心配置与调用：引入 caf-rpc-client / wf-runtime-api 依赖，RpcClassHolder 取 RuntimeExecutionService 后调 abortProcInst(procInstId, reason)。',
+  },
+  '审批状态（BillStatus）取值与判断': {
+    id: 'bill-status', parent: 'workflow', type: 'note', group: 'workflow', short: '审批状态取值',
+    tags: ['BillStatus', 'BillState', 'BillStateEnum', 'IUdtData', '审批状态'],
+    summary: 'BillStatus 为 UDT，cast IUdtData 后取子字段 BillState（不拼 _ID），转字符串与 BillStateEnum.toString() 比较；含 Billing / SubmitApproval / Approved / ApprovalNotPassed 四个取值。',
   },
   'Java 代码': {
     id: 'java', parent: 'home', type: 'hub', group: 'java', short: 'Java 代码',
@@ -240,6 +250,11 @@ const SEMANTIC_EDGES = [
   ['site-message', 'task-proxy', '定时任务触发通知'],
   ['site-message-receivers', 'lcp-basics', '单据字段与关联信息'],
   ['workflow-approval', 'task-proxy', '远程调用代理'],
+  ['workflow-abort', 'workflow-approval', '审批流前后置处理'],
+  ['workflow-abort', 'component-api', 'SpringBeanUtils 获取服务'],
+  ['bill-status', 'workflow-abort', '终止流程前判状态'],
+  ['bill-status', 'udt-read', 'IUdtData 取值'],
+  ['guard', 'workflow-abort', '终止流程顺序'],
   ['jpa', 'after-retrieve', '复杂查询'],
   ['modal-close', 'form-state', 'canSave'],
   ['validation', 'modal-close', '保存并关闭'],
