@@ -319,22 +319,6 @@ standardLcp.modify(changeDetail);
 - 子表行关联字段同样用 `AssociationInfo` 包装，只 `setValue(字段Code, id)`，不要再写 `字段Code_ID`。
 - 子表行筛选直接在遍历中判断字段值，不要用 `EntityFilter` 去查子表。
 
-## 常用组件 API
-
-```java
-private SysOrgManager sysOrgManager = SpringBeanUtils.getBean(SysOrgManager.class);
-```
-
-对应依赖示例：
-
-```xml
-<dependency>
-    <groupId>io.iec.edp</groupId>
-    <artifactId>caf-framework-sysmanager-api</artifactId>
-    <version>0.2.6</version>
-</dependency>
-```
-
 ## 发送站内信
 
 站内信统一走平台消息服务：构造 `CAFMessage` 后调用 `ICommonMessageService.sendMessage()`。依赖：
@@ -756,10 +740,6 @@ public void execute() {
     }
 ```
 
-
-
-
-
 ## JPA 原生 SQL 查询
 
 当 LCP 或 `EntityFilter` 无法表达多表关联、复杂聚合等查询时，可以使用 `EntityManager` 执行原生 SQL。
@@ -1057,8 +1037,6 @@ if (!canSave) {
 }
 ```
 
-## 
-
 ## 可编辑列表赋值
 
 ```typescript
@@ -1165,8 +1143,6 @@ datagridOnSelectItem(): any {
 </div>
 ```
 
-## 
-
 ## 附件大小
 
 ```ts
@@ -1177,8 +1153,6 @@ datagridOnSelectItem(): any {
 }
 ```
 
-
-
 ## 列模板样式
 
 ```ts
@@ -1187,8 +1161,6 @@ datagridOnSelectItem(): any {
 <span v-if="rowData['billStatus']['billState'] === 'Approved'"  class="badge badge-success">通过</span>
 <span v-if="rowData['billStatus']['billState'] === 'ApprovalNotPassed'"  class="badge badge-danger">驳回</span>
 ```
-
-
 
 ## 前端发送请求
 
@@ -1213,72 +1185,39 @@ sendRequest(): any {
 
 ## 子表单元格编辑后查询并回填数据
 
+单元格结束编辑后按 `userAccount` 补全该行用户信息。请求模板见「前端发送请求」，按行路径赋值的写法见「可编辑列表赋值」，这里只保留业务分支：
+
 ```typescript
 datagridOnEndEditCell(obj): any {
   const editData = typeof obj === 'string' ? JSON.parse(obj) : obj;
   const userCode = editData.userAccount;
-  const id = editData.id;
+  const entityStore = this.viewModel.entityStore;
+  const currentData = entityStore.getCurrentEntity();
+  const path = `/[${currentData.idValue}]/userItems/[${editData.id}]/`;
 
-  const currentUserCode = this.viewModel.entityStore.getValueByPath(
-    '/applicantId/applicantId_code'
-  );
-
-  if (currentUserCode === userCode) {
-    const currentUserId = this.viewModel.entityStore.getValueByPath(
-      '/applicantId/applicantId'
-    );
-    const currentUserName = this.viewModel.entityStore.getValueByPath(
-      '/applicantId/applicantId_name'
-    );
-    const currentSysOrgName = this.viewModel.entityStore.getValueByPath(
-      '/applicantId/applicantId_sysorgid_name'
-    );
-
-    const currentData = this.viewModel.entityStore.getCurrentEntity();
-    const path = `/[${currentData.idValue}]/userItems/[${id}]/`;
-
-    this.viewModel.entityStore.setValueByPath(`${path}userAccount`, currentUserCode);
-    this.viewModel.entityStore.setValueByPath(`${path}userId`, currentUserId);
-    this.viewModel.entityStore.setValueByPath(`${path}userName`, currentUserName);
-    this.viewModel.entityStore.setValueByPath(`${path}sysOrgName`, currentSysOrgName);
-    this.viewModel.entityStore.setValueByPath(`${path}orgNamePath`, '');
+  // 命中当前申请人：直接用表单上的申请人信息回填
+  if (entityStore.getValueByPath('/applicantId/applicantId_code') === userCode) {
+    entityStore.setValueByPath(`${path}userAccount`, userCode);
+    entityStore.setValueByPath(`${path}userId`, entityStore.getValueByPath('/applicantId/applicantId'));
+    entityStore.setValueByPath(`${path}userName`, entityStore.getValueByPath('/applicantId/applicantId_name'));
+    entityStore.setValueByPath(`${path}sysOrgName`, entityStore.getValueByPath('/applicantId/applicantId_sysorgid_name'));
+    entityStore.setValueByPath(`${path}orgNamePath`, '');
     return;
   }
 
+  // 其他用户：按账号查询，命中唯一一条才回填
   const repository = this.viewModel.repository as BefRepository<any>;
-  const requestInfo = RequestInfoUtil.buildRequestInfo(repository);
-  const requestConfig = {
-    body: Object.assign({
-      // id: '值',
-      // status: '值'
-    }, requestInfo)
-  };
-
-  const queryParam = { code: userCode };
-  const uri = '/api/runtime/sys/v1.0/users?param=' + JSON.stringify(queryParam);
+  const requestConfig = { body: Object.assign({}, RequestInfoUtil.buildRequestInfo(repository)) };
+  const uri = '/api/runtime/sys/v1.0/users?param=' + JSON.stringify({ code: userCode });
 
   repository.apiProxy.request(HttpMethods.GET, uri, requestConfig).then((result) => {
-    if (!result?.data || result.totalCount !== 1) {
-      return;
-    }
-
-    const currentData = this.viewModel.entityStore.getCurrentEntity();
-    const path = `/[${currentData.idValue}]/userItems/[${id}]/`;
-
-    this.viewModel.entityStore.setValueByPath(
-      `${path}userAccount`,
-      result.data[0].code + ' '
-    );
-    this.viewModel.entityStore.setValueByPath(`${path}userId`, result.data[0].id);
-    this.viewModel.entityStore.setValueByPath(`${path}userName`, result.data[0].name);
-    this.viewModel.entityStore.setValueByPath(
-      `${path}sysOrgName`,
-      result.data[0].sysOrgName
-    );
-    this.viewModel.entityStore.setValueByPath(
-      `${path}orgNamePath`,
-      result.data[0].orgNamePath
-    );
+    if (!result?.data || result.totalCount !== 1) return;
+    const user = result.data[0];
+    entityStore.setValueByPath(`${path}userAccount`, user.code + ' ');
+    entityStore.setValueByPath(`${path}userId`, user.id);
+    entityStore.setValueByPath(`${path}userName`, user.name);
+    entityStore.setValueByPath(`${path}sysOrgName`, user.sysOrgName);
+    entityStore.setValueByPath(`${path}orgNamePath`, user.orgNamePath);
   });
 }
 ```

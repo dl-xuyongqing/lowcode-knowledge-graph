@@ -19,7 +19,7 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 47 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 45 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
@@ -75,11 +75,6 @@ const SECTION_META = {
     id: 'child-table', parent: 'java', type: 'note', group: 'java', short: '子表取值赋值',
     tags: ['getChilds()', 'IEntityDataCollection', '子表', 'setItem()'],
     summary: '通过 getChilds() 读取 IEntityDataCollection，区分行 ID 与字段值，并避免把子表行错误地作为独立根对象提交。',
-  },
-  '常用组件 API': {
-    id: 'component-api', parent: 'java', type: 'note', group: 'java', short: '常用组件 API',
-    tags: ['SysOrgManager', 'SpringBeanUtils', 'CAF 依赖'],
-    summary: '通过 SpringBeanUtils 获取 SysOrgManager 等平台组件，以及 CAF 系统管理 API 依赖配置。',
   },
   '发送站内信': {
     id: 'site-message', parent: 'java', type: 'hub', group: 'java', short: '发送站内信',
@@ -246,12 +241,10 @@ const SEMANTIC_EDGES = [
   ['view-query', 'after-query', '查询链路'],
   ['after-query', 'before-default', 'VO 扩展点'],
   ['task-proxy', 'lcp-basics', '跨实体 LCP'],
-  ['site-message', 'component-api', 'SpringBeanUtils 获取服务'],
   ['site-message', 'task-proxy', '定时任务触发通知'],
   ['site-message-receivers', 'lcp-basics', '单据字段与关联信息'],
   ['workflow-approval', 'task-proxy', '远程调用代理'],
   ['workflow-abort', 'workflow-approval', '审批流前后置处理'],
-  ['workflow-abort', 'component-api', 'SpringBeanUtils 获取服务'],
   ['bill-status', 'workflow-abort', '终止流程前判状态'],
   ['bill-status', 'udt-read', 'IUdtData 取值'],
   ['guard', 'workflow-abort', '终止流程顺序'],
