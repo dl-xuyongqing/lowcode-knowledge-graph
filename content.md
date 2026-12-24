@@ -1237,6 +1237,28 @@ datagridOnEndEditCell(obj): any {
 }
 ```
 
+## 轻提示（Toast）服务
+
+移动端视图模型里用 `ToastService` 弹轻提示，先从容器取出服务实例，再按类型调用。
+
+```typescript
+import { BaseDataService, ToastService } from '@farris/mobile-command-services';
+
+private toastService: ToastService;
+
+this.toastService = this.getService<ToastService>(ToastService);
+
+this.toastService.info('info');           // 普通信息
+this.toastService.success('success');     // 成功
+this.toastService.warning('warning');     // 警告
+this.toastService.error('error');         // 错误
+this.toastService.showLoading('loading'); // 加载中
+```
+
+- 类型只决定图标和样式，提示文案自己传；移动端屏幕窄，文案尽量控制在 15 字以内。
+- `showLoading` 是常驻的加载提示，请求成功或失败后都要主动关闭，否则页面会一直转圈。
+- 官方文档：[轻提示服务](https://open.inspures.com/doc/#/doc/md/iGIX%2FiGIX_2506%2Fdevelop%2Flowcode-dev%2Fdev-sub%2Fmobile-dev%2Fservices%2Fui-services%2F%E8%BD%BB%E6%8F%90%E7%A4%BA%E6%9C%8D%E5%8A%A1.md)
+
 ---
 
 # 开发注意事项
