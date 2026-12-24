@@ -1022,6 +1022,22 @@ formgroupDictPicking(): any {
 - 必须 `return true` 才会继续弹出帮助，返回 `false` 会中断打开。
 - `payload` 里的 `data`、`options` 用不到可以不接收。
 
+## 帮助前事件获取事件参数
+
+帮助前事件中如果需要拿到 UI 事件传递过来的数据，使用 `this.context.eventParams`。这个写法在移动端和非移动端都适用，两端写法一致：
+
+```typescript
+// UI事件传递过来的数据
+const eventParams = this.context.eventParams;
+```
+
+使用注意：
+
+- 移动端和非移动端的帮助前事件都适用，不需要按端区分写法；新写代码建议统一用 `this.context.eventParams`。
+- `eventParams` 就是 UI 事件传递过来的数据，业务字段通常在 `eventParams.payload` 下（如 `payload.closeType`、`payload.customData`），取值时用可选链 `eventParams?.payload?.xxx` 做空值判断。
+- 帮助前事件要传帮助过滤条件时，把参数整体赋给 `eventParams.payload.customData.value`，并 `return true` 才会继续弹出帮助。
+- 非移动端的既有代码里常见 `this.getEventParams()` 的写法，可以继续使用；移动端请用 `this.context.eventParams`。
+
 ## 获取表单状态
 
 ```typescript
@@ -1302,6 +1318,56 @@ this.befRepository.apiProxy.request('PUT', actionUri1, body1).subscribe(() => {
     // 执行动作
 });
 ```
+
+## 移动端常用上下文对象
+
+移动端视图模型里常用的上下文对象都挂在 `this.viewModelContext` 上，按需取用：
+
+```typescript
+// 获取绑定数据对象
+const bindingData = this.viewModelContext.bindingData;
+// 获取变量对象
+const uiState = this.viewModelContext.uiState;
+// 获取状态机对象
+const stateMachine = this.viewModelContext.stateMachine;
+// 获取ID为list-page-component组件的视图上下文
+const targetViewModelContext = this.getViewModelContextById('list-page-component');
+```
+
+- `bindingData`：当前表单的绑定数据对象，用于读取表单字段数据。
+- `uiState`：变量对象，用于读取或修改页面级变量。
+- `stateMachine`：状态机对象，用于读取或驱动表单当前状态。
+- `getViewModelContextById('组件ID')`：按组件 ID 获取指定组件（如列表页 `list-page-component`）的视图上下文，组件 ID 以设计器中的实际标识为准。
+
+## 表单变量（VoVariableService）
+
+移动端获取和设置表单变量需要使用内置服务 `VoVariableService`，先从容器取出服务实例，再调用 `getValue` / `setValue`。
+
+获取表单变量：
+
+```typescript
+// 导入VoVariableService
+import { BaseDataService, VoVariableService} from '@farris/mobile-command-services';
+// 初始化服务
+const voVariableService =  this.getService<VoVariableService>(VoVariableService);
+// 获取表单变量
+const voStrVar = voVariableService.getValue('voStrVar');
+```
+
+为表单变量赋值：
+
+```typescript
+// 导入VoVariableService
+import { BaseDataService, VoVariableService} from '@farris/mobile-command-services';
+// 初始化服务
+const voVariableService =  this.getService<VoVariableService>(VoVariableService);
+// 为表单变量赋值
+voVariableService.setValue('voStrVar', '表单变量值');
+```
+
+- `VoVariableService` 从 `@farris/mobile-command-services` 导入，通过 `this.getService<VoVariableService>(VoVariableService)` 取实例。
+- `getValue('变量名')` 读取表单变量，`setValue('变量名', 值)` 修改表单变量；变量名需与表单设计器中配置的变量标识一致。
+- 同一个方法里多次读写变量时，复用同一个 `voVariableService` 实例即可，不要重复初始化。
 
 ---
 

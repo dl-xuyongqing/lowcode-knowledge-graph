@@ -20,7 +20,7 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 48 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 52 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
@@ -172,6 +172,11 @@ const SECTION_META = {
     tags: ['帮助前事件', 'customData.value', 'getEventParams', '过滤条件'],
     summary: '在帮助前事件中读取当前表单字段，通过 payload.customData.value 统一传入帮助过滤条件，并返回 true 允许继续打开。',
   },
+  '帮助前事件获取事件参数': {
+    id: 'help-event-params', parent: 'frontend', type: 'note', group: 'frontend', short: '帮助前事件参数',
+    tags: ['帮助前事件', 'eventParams', 'context.eventParams', 'UI 事件', '移动端', '非移动端'],
+    summary: '通过 this.context.eventParams 获取 UI 事件传递过来的数据，移动端和非移动端的帮助前事件通用，业务字段一般在 eventParams.payload 下。',
+  },
   '获取表单状态': {
     id: 'form-state', parent: 'frontend', type: 'note', group: 'frontend', short: '获取表单状态',
     tags: ['stateMachine', 'canSave', 'ViewModel', 'Filter1'],
@@ -230,7 +235,7 @@ const SECTION_META = {
   '移动端代码': {
     id: 'mobile', parent: 'home', type: 'hub', group: 'mobile', short: '移动端代码',
     tags: ['Farris Mobile', '移动端', 'TypeScript', 'ViewModel'],
-    summary: 'IGix / Farris Mobile 移动端表单开发脚本：包含 ToastService 轻提示服务与移动端发起请求（外部 API、跨业务对象两种写法）。',
+    summary: 'IGix / Farris Mobile 移动端表单开发脚本：包含 ToastService 轻提示服务、移动端发起请求、常用上下文对象与表单变量服务。',
   },
   '轻提示（Toast）服务': {
     id: 'toast-service', parent: 'mobile', type: 'note', group: 'mobile', short: '轻提示服务',
@@ -241,6 +246,16 @@ const SECTION_META = {
     id: 'mobile-request', parent: 'mobile', type: 'note', group: 'mobile', short: '移动端发起请求',
     tags: ['BeActionService', 'beActionService', 'invokeAction', 'befRepository', 'apiProxy', 'bindingData', '跨业务对象', '移动端'],
     summary: '移动端发起请求分两种：外部 API 先 getService 取 BeActionService，再调 invokeAction；跨业务对象先用 viewModelContext.bindingData 取当前表单数据，再用 befRepository.apiProxy.request 调 API URI。',
+  },
+  '移动端常用上下文对象': {
+    id: 'mobile-context', parent: 'mobile', type: 'note', group: 'mobile', short: '移动端上下文对象',
+    tags: ['viewModelContext', 'bindingData', 'uiState', 'stateMachine', 'getViewModelContextById', '移动端'],
+    summary: '移动端通过 this.viewModelContext 获取绑定数据 bindingData、变量对象 uiState、状态机 stateMachine，并可用 getViewModelContextById 按组件 ID 取视图上下文。',
+  },
+  '表单变量（VoVariableService）': {
+    id: 'mobile-variable', parent: 'mobile', type: 'note', group: 'mobile', short: '移动端表单变量',
+    tags: ['VoVariableService', 'getValue', 'setValue', 'mobile-command-services', '表单变量', '移动端'],
+    summary: '移动端通过 getService 取 VoVariableService，调用 getValue 读取表单变量、setValue 为表单变量赋值，变量名与设计器中的变量标识一致。',
   },
   '开发注意事项': {
     id: 'guard', parent: 'home', type: 'guard', group: 'guard', short: '开发注意事项',
@@ -292,6 +307,9 @@ const SEMANTIC_EDGES = [
   ['emp-org', 'before-default', '当前组织默认值'],  ['after-view', 'lcp-basics', 'VO Action'],
   ['receive-params', 'form-state', '弹窗初始化'],
   ['help-before', 'receive-params', '弹窗参数'],
+  ['help-before', 'help-event-params', '事件参数'],
+  ['mobile-request', 'mobile-context', 'bindingData'],
+  ['mobile-context', 'mobile-variable', '页面变量'],
 ];
 
 function escapeHtml(value) {
