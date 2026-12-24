@@ -10,8 +10,8 @@
   const $ = (id) => document.getElementById(id);
   const nodeMap = new Map(data.nodes.map((node) => [node.id, node]));
   const TYPE_LABELS = { root: '知识总览', hub: '主题节点', note: '知识节点', guard: '规范节点' };
-  const GROUP_ORDER = ['all', 'java', 'frontend', 'workflow', 'reference', 'guard'];
-  const LEGEND_ORDER = ['java', 'frontend', 'workflow', 'reference', 'guard'];
+  const GROUP_ORDER = ['all', 'java', 'frontend', 'mobile', 'workflow', 'reference', 'guard'];
+  const LEGEND_ORDER = ['java', 'frontend', 'mobile', 'workflow', 'reference', 'guard'];
 
   const state = {
     view: 'graph',

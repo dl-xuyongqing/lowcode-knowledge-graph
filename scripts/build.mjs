@@ -10,6 +10,7 @@ const GROUPS = {
   core: { label: '知识总览', color: '#7569de' },
   java: { label: 'Java 后端', color: '#d39a43' },
   frontend: { label: '前端表单', color: '#3b9fc0' },
+  mobile: { label: '移动端', color: '#9c6ade' },
   workflow: { label: '业务实现', color: '#3e9d79' },
   reference: { label: '常用资料', color: '#c36d94' },
   guard: { label: '开发注意事项', color: '#d86576' },
@@ -19,7 +20,7 @@ const SECTION_META = {
   '浪潮低代码常用代码与使用心得': {
     id: 'home', parent: null, type: 'root', group: 'core', short: '浪潮低代码',
     tags: ['IGix', '低代码', 'EDP'],
-    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 46 段可复用代码。',
+    summary: '收录 IGix / 浪潮低代码开发中的 LCP 数据访问、BEF 视图扩展、前端表单交互与常见调试模式，共 48 段可复用代码。',
   },
   '常用资料': {
     id: 'resources', parent: 'home', type: 'hub', group: 'reference', short: '常用资料',
@@ -134,7 +135,7 @@ const SECTION_META = {
   '前端表单代码': {
     id: 'frontend', parent: 'home', type: 'hub', group: 'frontend', short: '前端表单代码',
     tags: ['Farris Vue', 'TypeScript', 'DataGrid', 'ViewModel'],
-    summary: 'Farris Vue / IGix 表单常用脚本：弹窗生命周期、校验提交、帮助事件、DataGrid、列模板、请求回填与移动端轻提示。',
+    summary: 'Farris Vue / IGix 表单常用脚本：弹窗生命周期、校验提交、帮助事件、DataGrid、列模板与请求回填。',
   },
   '弹窗关闭前保存并刷新列表': {
     id: 'modal-close', parent: 'frontend', type: 'note', group: 'frontend', short: '弹窗关闭保存',
@@ -226,10 +227,20 @@ const SECTION_META = {
     tags: ['CSS', 'f-section-form', 'farris-form', 'col-form-label'],
     summary: '通过 CSS 让表单区域占满容器宽度，并把行内表单标签统一为 10rem，避免标签换行和字段错位。',
   },
+  '移动端代码': {
+    id: 'mobile', parent: 'home', type: 'hub', group: 'mobile', short: '移动端代码',
+    tags: ['Farris Mobile', '移动端', 'TypeScript', 'ViewModel'],
+    summary: 'IGix / Farris Mobile 移动端表单开发脚本：包含 ToastService 轻提示服务与移动端发起请求（外部 API、跨业务对象两种写法）。',
+  },
   '轻提示（Toast）服务': {
-    id: 'toast-service', parent: 'frontend', type: 'note', group: 'frontend', short: '轻提示服务',
+    id: 'toast-service', parent: 'mobile', type: 'note', group: 'mobile', short: '轻提示服务',
     tags: ['ToastService', 'mobile-command-services', 'showLoading', '移动端', '轻提示'],
     summary: '移动端通过 getService 取 ToastService，按类型调用 info / success / warning / error / showLoading 弹出轻提示，加载提示需主动关闭。',
+  },
+  '移动端发起请求': {
+    id: 'mobile-request', parent: 'mobile', type: 'note', group: 'mobile', short: '移动端发起请求',
+    tags: ['BeActionService', 'beActionService', 'invokeAction', 'befRepository', 'apiProxy', 'bindingData', '跨业务对象', '移动端'],
+    summary: '移动端发起请求分两种：外部 API 先 getService 取 BeActionService，再调 invokeAction；跨业务对象先用 viewModelContext.bindingData 取当前表单数据，再用 befRepository.apiProxy.request 调 API URI。',
   },
   '开发注意事项': {
     id: 'guard', parent: 'home', type: 'guard', group: 'guard', short: '开发注意事项',
@@ -263,8 +274,7 @@ const SEMANTIC_EDGES = [
   ['custom-link', 'datagrid-select', '列事件'],
   ['datagrid-select', 'child-backfill', '行编辑'],
   ['frontend-request', 'child-backfill', 'apiProxy'],
-  ['frontend-request', 'toast-service', '请求结果提示'],
-  ['validation', 'toast-service', '校验失败提示'],
+  ['mobile-request', 'toast-service', '请求结果提示'],
   ['child-table', 'child-backfill', '子表字段'],
   ['title-template', 'column-template', '状态徽标'],
   ['column-template', 'attachment-size', '列格式化'],

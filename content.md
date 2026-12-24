@@ -1237,6 +1237,10 @@ datagridOnEndEditCell(obj): any {
 }
 ```
 
+---
+
+# 移动端代码
+
 ## 轻提示（Toast）服务
 
 移动端视图模型里用 `ToastService` 弹轻提示，先从容器取出服务实例，再按类型调用。
@@ -1258,6 +1262,46 @@ this.toastService.showLoading('loading'); // 加载中
 - 类型只决定图标和样式，提示文案自己传；移动端屏幕窄，文案尽量控制在 15 字以内。
 - `showLoading` 是常驻的加载提示，请求成功或失败后都要主动关闭，否则页面会一直转圈。
 - 官方文档：[轻提示服务](https://open.inspures.com/doc/#/doc/md/iGIX%2FiGIX_2506%2Fdevelop%2Flowcode-dev%2Fdev-sub%2Fmobile-dev%2Fservices%2Fui-services%2F%E8%BD%BB%E6%8F%90%E7%A4%BA%E6%9C%8D%E5%8A%A1.md)
+
+## 移动端发起请求
+
+移动端发起请求分两种，第一种是当前表单的外部 API 能查询到，先从容器取出 `BeActionService`，再通过 `invokeAction` 调用：
+
+```typescript
+import { BeActionService } from '@farris/mobile-command-services';
+
+private beActionService: BeActionService;
+
+this.beActionService = this.getService<BeActionService>(BeActionService);
+
+const actionUri = 'tasksubmission';
+const body = {
+    // 参数
+};
+
+return this.beActionService.invokeAction(actionUri, 'PUT', null, null, body).subscribe(e => {
+    // 执行相关动作
+});
+```
+
+第二种是跨业务对象，先通过 `viewModelContext.bindingData` 获取当前表单数据，再取出对应业务对象的数据，用 `befRepository.apiProxy.request` 调用 API 中配置的 URI：
+
+```typescript
+// 获取当前表单数据
+const data = this.viewModelContext.bindingData;
+
+const actionUri1 = 'API中URI';
+const vehicleInfo = data['vehicle']['vehicle'];
+const body1 = {
+    body: {
+        // 参数
+    }
+};
+
+this.befRepository.apiProxy.request('PUT', actionUri1, body1).subscribe(() => {
+    // 执行动作
+});
+```
 
 ---
 
